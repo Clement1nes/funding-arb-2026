@@ -28,21 +28,24 @@ VENUES = {"binance": "Binance", "kraken": "Kraken", "hyperliquid": "Hyperliquid"
 MAJORS = {"BTC", "ETH", "SOL"}
 TRADFI_EXTRA = set("PAXG XAUT XAU XAG XPT XPD COPPER NATGAS CL BZ SP500 NDX SPY QQQ".split())
 Y0, Y1 = pd.Timestamp("2026-01-01"), pd.Timestamp("2026-11-30")
-# validated categorical palette (dataviz default), sequential blue ramp, text / grid inks
-BLUE, ORANGE, AQUA, YELLOW = "#257de0", "#f47230", "#00b894", "#f2a600"
-RAMP = ["#b6d5f8", "#6aabf1", "#257de0", "#0f4a96"]
-INK, INK2, GRID, AXIS = "#191919", "#666666", "#e7e7e7", "#c2c2c2"
+# print-style palette: navy, maroon, grey.  Series are also told apart by line style, so the exhibits survive
+# black-and-white printing (the muted hues are a house-style choice, not a colour-only encoding).
+BLUE, ORANGE, AQUA = "#1f3864", "#8c2d19", "#7f7f7f"
+LS = {BLUE: "-", ORANGE: "--", AQUA: "-."}
+RAMP = ["#e3e3e3", "#b0b0b0", "#6f86a6", "#1f3864"]
+INK, INK2, GRID, AXIS = "#000000", "#333333", "#c8c8c8", "#000000"
 plt.rcParams.update({"figure.facecolor": "white", "axes.facecolor": "white", "text.color": INK, "axes.labelcolor": INK2,
-                     "xtick.color": INK2, "ytick.color": INK2, "axes.edgecolor": AXIS, "axes.spines.top": False,
-                     "axes.spines.right": False, "axes.grid": True, "grid.color": GRID, "grid.linewidth": 0.8,
-                     "axes.axisbelow": True, "font.size": 10, "lines.linewidth": 2, "legend.frameon": False,
-                     "savefig.dpi": 160, "figure.figsize": (9, 5)})
+                     "xtick.color": INK2, "ytick.color": INK2, "axes.edgecolor": AXIS, "axes.linewidth": 0.8,
+                     "axes.grid": True, "axes.grid.axis": "y", "grid.color": GRID, "grid.linewidth": 0.6,
+                     "grid.linestyle": ":", "axes.axisbelow": True, "font.family": "serif",
+                     "font.serif": ["Times New Roman", "DejaVu Serif"], "font.size": 10.5, "lines.linewidth": 1.4,
+                     "xtick.direction": "in", "ytick.direction": "in", "legend.frameon": False,
+                     "savefig.dpi": 200, "figure.figsize": (7.4, 4.2)})
 S = {}                                             # everything quoted in the README
 
 
 def titled(ax, title, sub):
-    ax.set_title(title, loc="left", fontsize=13, fontweight="bold", pad=22)
-    ax.text(0, 1.03, sub, transform=ax.transAxes, color=INK2, fontsize=9.5, va="bottom")
+    """Exhibit titles and notes live in the report text, as captions; the figure itself carries none."""
 
 
 def save(fig, name):
@@ -78,22 +81,20 @@ def main():
             btc[v] = (h["BTC"].rolling(720, min_periods=720).sum() * (8760 / 720)).resample("D").last()
         del h, ann7
     tradfi = (set(weekly["tradexyz"].columns) | set(weekly["entropy"].columns) | TRADFI_EXTRA) - MAJORS
-    cls = lambda s: "Majors (BTC, ETH, SOL)" if s in MAJORS else "TradFi perps" if s in tradfi else "Altcoins"  # noqa: E731
-    CL = ["Majors (BTC, ETH, SOL)", "Altcoins", "TradFi perps"]
+    cls = lambda s: "Major crypto-assets" if s in MAJORS else "Traditional assets" if s in tradfi else "Other crypto-assets"  # noqa: E731
+    CL = ["Major crypto-assets", "Other crypto-assets", "Traditional assets"]
     CCOL = dict(zip(CL, (BLUE, ORANGE, AQUA)))
     S["venues"] = {VENUES[v]: {"symbols_in_study": ncov[v], "funding_interval_h": interval[v]} for v in VENUES}
 
     # 1. BTC funding by venue ---------------------------------------------------------------------------------
     B = pd.DataFrame(btc).loc["2025-10-01":] * 100
     fig, ax = plt.subplots()
-    ax.fill_between(B.index, B.min(axis=1), B.max(axis=1), color="#e7e7e7", label="Range across venues", linewidth=0)
-    ax.plot(B.index, B.median(axis=1), color=INK2, linewidth=1.5, label="Median venue")
+    ax.fill_between(B.index, B.min(axis=1), B.max(axis=1), color="#dcdcdc", label="Range across venues", linewidth=0)
+    ax.plot(B.index, B.median(axis=1), color=INK2, linewidth=1.0, linestyle=":", label="Median venue")
     for v, c in (("binance", BLUE), ("hyperliquid", ORANGE)):
-        ax.plot(B.index, B[v], color=c, label=VENUES[v])
-        ax.annotate(VENUES[v], (B.index[-1], B[v].dropna().iloc[-1]), xytext=(6, 0), textcoords="offset points",
-                    color=INK, fontsize=9, va="center")
+        ax.plot(B.index, B[v], color=c, linestyle=LS[c], label=VENUES[v])
     ax.axhline(0, color=AXIS, linewidth=1)
-    ax.set_ylabel("Annualised funding, %")
+    ax.set_ylabel("Annualised funding (%)")
     ax.legend(loc="upper right", ncol=2, fontsize=9)
     ax.margins(x=0.08)
     titled(ax, "The same Bitcoin perp pays different funding on every venue",
@@ -115,10 +116,10 @@ def main():
     fig, ax = plt.subplots()
     for c in CL:
         x = q.xs(c, level="cls")
-        ax.fill_between(x.index, x[0.25], x[0.75], color=CCOL[c], alpha=0.12, linewidth=0)
-        ax.plot(x.index, x[0.5], color=CCOL[c], label=c, marker="o", markersize=4)   # lines converge: legend only
+        ax.fill_between(x.index, x[0.25], x[0.75], color=CCOL[c], alpha=0.10, linewidth=0)
+        ax.plot(x.index, x[0.5], color=CCOL[c], linestyle=LS[CCOL[c]], label=c, marker="o", markersize=3)
     ax.axhline(0, color=AXIS, linewidth=1)
-    ax.set_ylabel("Annualised funding, %")
+    ax.set_ylabel("Annualised funding (%)")
     ax.legend(loc="upper right", fontsize=9)
     titled(ax, "Similar typical funding across asset classes, very different spread",
            "Median monthly funding across all listed markets in each group, annualised; band = middle 50% of markets.")
@@ -157,11 +158,11 @@ def main():
     fig, ax = plt.subplots()
     xpos, wdt = np.arange(len(thr)), 0.26
     for i, c in enumerate(CL):
-        bars = ax.bar(xpos + (i - 1) * wdt, share[c], wdt * 0.9, color=CCOL[c], label=c)
+        bars = ax.bar(xpos + (i - 1) * wdt, share[c], wdt * 0.9, color=CCOL[c], label=c, edgecolor="black", linewidth=0.5)
         for r, val in zip(bars, share[c]):
             ax.text(r.get_x() + r.get_width() / 2, val + 1, f"{val:.0f}%", ha="center", fontsize=8.5, color=INK)
-    ax.set_xticks(xpos, [f"Gap above {t}%/yr" for t in thr])
-    ax.set_ylabel("Share of venue-pair weeks, %")
+    ax.set_xticks(xpos, [f"Above {t}% p.a." for t in thr])
+    ax.set_ylabel("Share of venue-pair weeks (%)")
     ax.grid(axis="x", visible=False)
     ax.legend(loc="upper right", fontsize=9)
     titled(ax, "Large cross-venue funding gaps are routine outside the majors",
@@ -172,14 +173,14 @@ def main():
                           **{f"share_above_{t}": round(sh, 1) for t, sh in zip(thr, share[c])}} for c in CL}
 
     D = pd.concat(dev)
-    D = D[D.cls != "Majors (BTC, ETH, SOL)"]
+    D = D[D.cls != "Major crypto-assets"]
     piv = D.groupby(["venue", "cls"]).dev.median().unstack()
     cnt = D.groupby(["venue", "cls"]).dev.size().unstack()
-    piv = piv.where(cnt >= 200).dropna(how="all").sort_values("Altcoins", na_position="first")
+    piv = piv.where(cnt >= 200).dropna(how="all").sort_values("Other crypto-assets", na_position="first")
     fig, ax = plt.subplots(figsize=(9, 5.2))
     y = np.arange(len(piv))
-    for i, c in enumerate(("Altcoins", "TradFi perps")):
-        ax.barh(y + (0.5 - i) * 0.36, piv[c], 0.32, color=CCOL[c], label=c)
+    for i, c in enumerate(("Other crypto-assets", "Traditional assets")):
+        ax.barh(y + (0.5 - i) * 0.36, piv[c], 0.32, color=CCOL[c], label=c, edgecolor="black", linewidth=0.5)
         for yy, val in zip(y + (0.5 - i) * 0.36, piv[c]):
             if np.isfinite(val):
                 ax.text(val + (0.15 if val >= 0 else -0.15), yy, f"{val:+.1f}", va="center",
@@ -194,22 +195,21 @@ def main():
            "Venue funding minus the median of the other venues listing the same perp (7-day, 2026). Right = longs pay more.")
     save(fig, "04_venue_premium")
     S["venue_premium_2026"] = {VENUES[v]: {c: (None if not np.isfinite(piv.loc[v, c]) else round(float(piv.loc[v, c]), 2))
-                                           for c in ("Altcoins", "TradFi perps")} for v in piv.index}
+                                           for c in ("Other crypto-assets", "Traditional assets")} for v in piv.index}
 
     fig, ax = plt.subplots()
     S["persistence_2026"] = {}
     for t, c in zip((10, 20, 50), (BLUE, ORANGE, AQUA)):
         mean = np.array([np.mean(x) for x in pers[t]])
         same = [float(np.mean(np.array(x) > 0)) for x in pers[t]]
-        ax.plot(range(9), mean / mean[0] * 100, color=c, marker="o", markersize=4, label=f"Gap above {t}%/yr at week 0")
-        ax.annotate(f">{t}%", (8, mean[8] / mean[0] * 100), xytext=(6, 0), textcoords="offset points", color=INK,
-                    fontsize=9, va="center")
+        ax.plot(range(9), mean / mean[0] * 100, color=c, linestyle=LS[c], marker="o", markersize=3,
+                label=f"Gap above {t}% p.a. at week 0")
         S["persistence_2026"][f"above_{t}"] = {"episodes": len(pers[t][0]), "mean_gap_week0": round(float(mean[0]), 1),
                                                "remaining_pct_by_week": [round(float(x), 1) for x in mean / mean[0] * 100],
                                                "same_sign_share_by_week": [round(x, 3) for x in same]}
     ax.axhline(0, color=AXIS, linewidth=1)
-    ax.set_xlabel("Weeks after the gap was observed")
-    ax.set_ylabel("Average gap remaining, % of the week-0 gap")
+    ax.set_xlabel("Weeks after initial observation")
+    ax.set_ylabel("Share of initial differential remaining (%)")
     ax.set_ylim(bottom=min(0, ax.get_ylim()[0]))
     ax.legend(loc="upper right", fontsize=9)
     ax.margins(x=0.08)
@@ -220,16 +220,16 @@ def main():
     # 6. break-even holding period (pure arithmetic) -----------------------------------------------------------
     gap = np.linspace(5, 100, 200)
     fig, ax = plt.subplots()
-    for cost, c, lab in ((6, AQUA, "6 bp round trip (zero-fee venues, tight books)"),
-                         (20, BLUE, "20 bp round trip (typical DEX pair, taker)"),
-                         (40, ORANGE, "40 bp round trip (thin TradFi perps, taker)")):
+    for cost, c, lab in ((6, AQUA, "6 bp round trip"),
+                         (20, BLUE, "20 bp round trip"),
+                         (40, ORANGE, "40 bp round trip")):
         d = cost / 1e4 / (gap / 100 / 365)
-        ax.plot(gap, d, color=c, label=lab)
+        ax.plot(gap, d, color=c, linestyle=LS[c], label=lab)
         ax.annotate(f"{cost} bp", (gap[18], d[18]), xytext=(0, 7), textcoords="offset points", color=INK, fontsize=9)
     ax.set_yscale("log")
     ax.set_yticks([1, 2, 5, 10, 20, 50, 100], ["1", "2", "5", "10", "20", "50", "100"])
-    ax.set_xlabel("Funding gap between the two venues, % per year")
-    ax.set_ylabel("Days to earn back the round-trip cost (log scale)")
+    ax.set_xlabel("Funding differential between the two venues (% p.a.)")
+    ax.set_ylabel("Days to recover round-trip cost (log scale)")
     ax.legend(loc="upper right", fontsize=9)
     titled(ax, "Costs set a minimum holding period",
            "Days of funding needed to cover opening and closing both legs (four fills), if the gap holds at that level.")
@@ -255,14 +255,14 @@ def main():
     fig, ax = plt.subplots(figsize=(9, 4.6))
     left = np.zeros(len(L))
     for b, c in zip(buckets, RAMP):
-        ax.barh([VENUES[v] for v in L.index], L[b], left=left, color=c, label=b, edgecolor="white", linewidth=1.5)
+        ax.barh([VENUES[v] for v in L.index], L[b], left=left, color=c, label=b, edgecolor="black", linewidth=0.5)
         left += L[b].to_numpy()
     for i, v in enumerate(L.index):
-        ax.text(left[i] + 3, i, f"{int(L.loc[v, buckets[2:]].sum())} of {int(left[i])} trade over \$0.5M/day",
+        ax.text(left[i] + 3, i, f"{int(L.loc[v, buckets[2:]].sum())} of {int(left[i])} above \$0.5M",
                 va="center", fontsize=8.5, color=INK)
-    ax.set_xlabel("Cross-listed perps, by average daily volume over the last 30 days")
+    ax.set_xlabel("Number of cross-listed contracts")
     ax.grid(axis="y", visible=False)
-    ax.legend(loc="lower right", fontsize=9, title="Daily volume")
+    ax.legend(loc="lower right", fontsize=9, title="Average daily volume")
     ax.margins(x=0.25)
     titled(ax, "Most listed perps barely trade",
            "Perps listed on two or more venues, by 30-day average daily volume (November 2026).")
@@ -293,16 +293,17 @@ def main():
     S["tail_moves"] = {}
     for c in CL:
         w = np.array(worst[c])
-        ax.plot(grid, [(w > g).mean() * 100 for g in grid], color=CCOL[c], label=f"{c} ({len(w)} perps)")
+        ax.plot(grid, [(w > g).mean() * 100 for g in grid], color=CCOL[c], linestyle=LS[CCOL[c]],
+                label=f"{c} ({len(w)} contracts)")
         S["tail_moves"][c] = {"perps": int(len(w)), "median_worst_hour": round(float(np.median(w)), 1),
                               "share_worst_over_10": round(float((w > 10).mean()) * 100, 1),
                               "share_worst_over_20": round(float((w > 20).mean()) * 100, 1),
                               "share_worst_over_33": round(float((w > 33).mean()) * 100, 1)}
     for lev, xv in (("5x", 20), ("3x", 33.3), ("2x", 50)):
         ax.axvline(xv, color=AXIS, linewidth=1, linestyle=(0, (4, 3)))
-        ax.text(xv - 0.6, 96, f"wipes out {lev} margin", color=INK2, fontsize=8.5, va="top", ha="right")
-    ax.set_xlabel("Largest one-hour price move in the sample, %")
-    ax.set_ylabel("Share of perps with a worse hour than this, %")
+        ax.text(xv - 0.6, 96, f"{lev} margin exhausted", color=INK2, fontsize=8.5, va="top", ha="right")
+    ax.set_xlabel("Largest hourly price move in the sample (%)")
+    ax.set_ylabel("Share of contracts exceeding (%)")
     ax.set_xlim(0, 60)
     ax.set_ylim(0, 100)
     ax.legend(loc="center right", fontsize=9)
@@ -323,13 +324,13 @@ def main():
     fig, ax = plt.subplots()
     xs = np.arange(len(yr))
     for i, (s, c) in enumerate((("BTC", BLUE), ("ETH", ORANGE))):
-        bars = ax.bar(xs + (i - 0.5) * 0.38, yr[s], 0.34, color=c, label=f"{s} perp")
+        bars = ax.bar(xs + (i - 0.5) * 0.38, yr[s], 0.34, color=c, label=f"{s} perpetual", edgecolor="black", linewidth=0.5)
         for r, val in zip(bars, yr[s]):
             ax.text(r.get_x() + r.get_width() / 2, val + 0.4, f"{val:.1f}", ha="center", fontsize=8.5, color=INK)
     ax.axhline(4, color=INK2, linewidth=1, linestyle=(0, (4, 3)), label="4% (roughly a T-bill)")
     ax.axhline(0, color=AXIS, linewidth=1)
     ax.set_xticks(xs, [f"{y}" if y < 2026 else "2026\n(to Nov)" for y in yr.index])
-    ax.set_ylabel("Funding received by a short, % per year")
+    ax.set_ylabel("Funding received by a short position (% p.a.)")
     ax.grid(axis="x", visible=False)
     ax.legend(loc="upper right", fontsize=9)
     titled(ax, "The classic single-venue carry has faded to roughly cash returns",

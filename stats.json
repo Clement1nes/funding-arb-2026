@@ -61,21 +61,21 @@
   "max_cross_venue_range_2026": 10.42
  },
  "class_levels_2026": {
-  "Majors (BTC, ETH, SOL)": {
+  "Major crypto-assets": {
    "0.1": -2.77,
    "0.25": 0.43,
    "0.5": 4.64,
    "0.75": 7.1,
    "0.9": 8.67
   },
-  "Altcoins": {
+  "Other crypto-assets": {
    "0.1": -24.32,
    "0.25": -2.97,
    "0.5": 5.51,
    "0.75": 10.89,
    "0.9": 20.95
   },
-  "TradFi perps": {
+  "Traditional assets": {
    "0.1": -4.14,
    "0.25": 1.62,
    "0.5": 6.03,
@@ -84,12 +84,12 @@
   }
  },
  "class_share_negative_2026": {
-  "Majors (BTC, ETH, SOL)": 0.226,
-  "Altcoins": 0.313,
-  "TradFi perps": 0.156
+  "Major crypto-assets": 0.226,
+  "Other crypto-assets": 0.313,
+  "Traditional assets": 0.156
  },
  "gaps_2026": {
-  "Majors (BTC, ETH, SOL)": {
+  "Major crypto-assets": {
    "pair_weeks": 4640,
    "median": 2.9,
    "p75": 5.18,
@@ -99,7 +99,7 @@
    "share_above_20": 0.4,
    "share_above_50": 0.0
   },
-  "Altcoins": {
+  "Other crypto-assets": {
    "pair_weeks": 92985,
    "median": 6.34,
    "p75": 14.35,
@@ -109,7 +109,7 @@
    "share_above_20": 16.7,
    "share_above_50": 4.2
   },
-  "TradFi perps": {
+  "Traditional assets": {
    "pair_weeks": 34112,
    "median": 5.61,
    "p75": 12.16,
@@ -122,44 +122,44 @@
  },
  "venue_premium_2026": {
   "tradeXYZ": {
-   "Altcoins": null,
-   "TradFi perps": 2.35
+   "Other crypto-assets": null,
+   "Traditional assets": 2.35
   },
   "Kraken": {
-   "Altcoins": -8.16,
-   "TradFi perps": 8.33
+   "Other crypto-assets": -8.16,
+   "Traditional assets": 8.33
   },
   "Polymarket": {
-   "Altcoins": -5.65,
-   "TradFi perps": 2.95
+   "Other crypto-assets": -5.65,
+   "Traditional assets": 2.95
   },
   "Binance": {
-   "Altcoins": -0.86,
-   "TradFi perps": -1.29
+   "Other crypto-assets": -0.86,
+   "Traditional assets": -1.29
   },
   "Extended": {
-   "Altcoins": 0.31,
-   "TradFi perps": 0.01
+   "Other crypto-assets": 0.31,
+   "Traditional assets": 0.01
   },
   "GRVT": {
-   "Altcoins": 0.44,
-   "TradFi perps": 0.33
+   "Other crypto-assets": 0.44,
+   "Traditional assets": 0.33
   },
   "Aster": {
-   "Altcoins": 0.48,
-   "TradFi perps": -3.5
+   "Other crypto-assets": 0.48,
+   "Traditional assets": -3.5
   },
   "Hyperliquid": {
-   "Altcoins": 0.92,
-   "TradFi perps": null
+   "Other crypto-assets": 0.92,
+   "Traditional assets": null
   },
   "Lighter": {
-   "Altcoins": 1.71,
-   "TradFi perps": 0.19
+   "Other crypto-assets": 1.71,
+   "Traditional assets": 0.19
   },
   "Pacifica": {
-   "Altcoins": 1.9,
-   "TradFi perps": 2.56
+   "Other crypto-assets": 1.9,
+   "Traditional assets": 2.56
   }
  },
  "persistence_2026": {
@@ -302,21 +302,21 @@
   }
  },
  "tail_moves": {
-  "Majors (BTC, ETH, SOL)": {
+  "Major crypto-assets": {
    "perps": 3,
    "median_worst_hour": 6.4,
    "share_worst_over_10": 0.0,
    "share_worst_over_20": 0.0,
    "share_worst_over_33": 0.0
   },
-  "Altcoins": {
+  "Other crypto-assets": {
    "perps": 265,
    "median_worst_hour": 24.2,
    "share_worst_over_10": 83.4,
    "share_worst_over_20": 60.8,
    "share_worst_over_33": 24.5
   },
-  "TradFi perps": {
+  "Traditional assets": {
    "perps": 84,
    "median_worst_hour": 9.5,
    "share_worst_over_10": 45.2,
